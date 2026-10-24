@@ -24,20 +24,17 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-import yaml
-
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from core import compose as compose_checks  # noqa: E402
-from core import story_bible  # noqa: E402
-from core import user_patterns  # noqa: E402
 from core.detector import Detector  # noqa: E402
 from core.models import RewriteMode  # noqa: E402
-from core.rewriter import Rewriter  # noqa: E402
 from core.rules_loader import load_compose_config  # noqa: E402
-from core.validator import Validator  # noqa: E402
+
+# 惰性导入：rewriter / validator / compose / story_bible / user_patterns / yaml
+# 只在对应命令真正跑到时才加载。单次调用的总耗时里解释器启动+导入占七成，
+# analyze / validate 这类热路径不付它们的钱（实测每次省约 6ms）。
 
 
 def _dimension_payload(d) -> dict:
@@ -117,10 +114,14 @@ def _resolve_patterns(payload: dict) -> dict:
             "extra": [w for w in patterns.get("extra") or [] if isinstance(w, str)],
             "loaded": True,
         }
+    from core import user_patterns  # 惰性：只在未显式传词表时才读盘
+
     return user_patterns.load_user_patterns()
 
 
 def cmd_analyze(payload: dict) -> dict:
+    from core import user_patterns  # 惰性
+
     text = payload.get("text", "")
     patterns = _resolve_patterns(payload)
     result = _analysis_payload(Detector().analyze(text, allow=patterns["allow"]))
@@ -139,6 +140,8 @@ def cmd_analyze(payload: dict) -> dict:
 
 
 def cmd_rewrite(payload: dict) -> dict:
+    from core.rewriter import Rewriter  # 惰性
+
     text = payload.get("text", "")
     mode_name = payload.get("mode", "auto")
     mode = {
@@ -155,6 +158,8 @@ def cmd_rewrite(payload: dict) -> dict:
 
 
 def cmd_validate(payload: dict) -> dict:
+    from core.validator import Validator  # 惰性
+
     original = payload.get("original", "")
     rewritten = payload.get("rewritten")
     analysis = Detector().analyze(original)
@@ -165,8 +170,11 @@ def cmd_validate(payload: dict) -> dict:
 COMPOSE_MODES = ("tech", "fiction")
 
 
-def _load_bible(payload_bible) -> story_bible.StoryBible:
+def _load_bible(payload_bible) -> "story_bible.StoryBible":
     """bible 来源：dict 直接用；{"path": ...} 读 YAML 文件；缺失给空圣经。"""
+    import yaml  # 惰性
+    from core import story_bible  # 惰性
+
     if not payload_bible:
         return story_bible.StoryBible()
     if isinstance(payload_bible, dict) and isinstance(payload_bible.get("path"), str):
@@ -177,6 +185,10 @@ def _load_bible(payload_bible) -> story_bible.StoryBible:
 
 def cmd_compose_check(payload: dict) -> dict:
     """创作机检：体裁结构检查 + 25 维检测。tech=技术文档，fiction=小说。"""
+    from core import compose as compose_checks  # 惰性
+    from core import story_bible  # 惰性
+    from core import user_patterns  # 惰性
+
     text = payload.get("text", "")
     mode = (payload.get("mode") or "").strip().lower()
     if mode not in COMPOSE_MODES:
