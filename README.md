@@ -57,7 +57,7 @@ npx -y skills add taxueseek/plainspoken-writing -g --all
 
 ## 工具箱
 
-七个核心技能 + 三个子技能，覆盖写作全流程，按 **MECE 分层**（内容实质 → 声音真实度 → 结构经济性 → 表面呈现）无重叠路由。
+七个核心技能 + 三个子技能 + 两个创作模式，覆盖「原生创作 → 质检 → 改进」全流程，按 **MECE 分层**（创作 → 内容实质 → 声音真实度 → 结构经济性 → 表面呈现）无重叠路由。
 
 ### 核心技能
 
@@ -79,11 +79,22 @@ npx -y skills add taxueseek/plainspoken-writing -g --all
 | L3.5 | `scene-fit`（场景适配） | 五场景适配：技术文档、广告文案、PPT演示、社交媒体、Release Notes | 这篇适合发XX、帮我改成XX格式、技术文档规范、广告文案 |
 | L3.5 | `punct-polish`（标点打磨） | AI标点错误一次性解决：半角逗号、缺少中西空格、直引号、破折号滥用。代码/URL完全不动，具备英文校对能力 | 检查标点、修正标点、标点有问题、半角改全角、中西空格 |
 
+### 创作模式（v2.0.0 新增）
+
+| 层 | Skill | 做什么 | 触发词 |
+|----|-------|--------|--------|
+| 创作 | `compose-tech`（技术文档创作） | 原生写教程/手册/API 文档：创作合同（受众/任务/术语表）→ 步骤级机检 → 终检 → 圈阅改进 → 改动影响面扫描 | 写技术文档、写教程、写操作手册、写安装指南 |
+| 创作 | `compose-fiction`（小说创作） | 原生写长篇/短篇：创作圣经管人物/时间线/伏笔/世界观，章前细纲核对、章中伴检、章后在场核对三道门，正文版本化 | 写小说、写故事、连载、开新书、写下一章、伏笔管理 |
+
+创作模式的思路：**从事后修补转为事前不产生**——起草时段级机检当场报（步骤缺预期、术语漂移、套话密度），不把 AI 味写出来再返工；写完自动过 25 维质检，圈阅后定向改进，教训沉淀进偏好档案供下次创作使用。商业报告与学术报告两个模式在规划中。
+
 ### 使用流程（MECE 分层）
 
 ```
 plainspoken-core（跨层 原理层：AI 味从哪来、该往哪写）→ 喂给 plainspoken-writing / content-refiner
 
+compose-tech / compose-fiction（创作模式，从零写）
+  → 完成后接质检链
 voice-dissolver  →  fact-review  →  chinese-write-checker  →  plainspoken-writing  →  editor-revisor  →  packaging-workshop
   （跨层定声音）      （L0事实核验）    （L0内容体检）             （L1去AI味）      （L2删废话）           （L3包装发布）
                        ↓
@@ -95,6 +106,7 @@ voice-dissolver  →  fact-review  →  chinese-write-checker  →  plainspoken-
 ```
 
 **各层只问一类问题，互不重叠：**
+- 创作：从零原生写，写作时就不产生 AI 味（技术文档 / 小说；商业、学术在规划中）
 - 跨层（原理）：AI 味从哪来、该往哪写？（重新定义、第一性原理、正面目标）
 - L0：说的是不是真的？（事实、数据、引文、论证、规范）
 - L0：有没有干货？（信息密度、逻辑、立场）
@@ -290,22 +302,29 @@ AI写中文最常见的标点毛病一次性解决。
 
 ```
 plainspoken-writing/
-├── core/                          # 核心引擎（v1.6.0 新增）
-│   ├── __init__.py
+├── core/                          # 核心引擎
+│   ├── __init__.py                # 版本真源
 │   ├── detector.py                # 25 维 AI 味检测引擎
 │   ├── concentration.py           # 浓度量化公式
 │   ├── validator.py               # 改写质量验证
-│   └── rewriter.py                # 路由分发 + 迭代改写
-├── rules/                         # 规则配置（v1.6.0 新增）
+│   ├── rewriter.py                # 路由分发 + 迭代改写
+│   ├── compose.py                 # [v2.0.0] 创作机检：步骤/术语/句长/体裁套话
+│   ├── story_bible.py             # [v2.0.0] 创作圣经：人物/时间线/伏笔/世界观三道门
+│   └── user_patterns.py           # [v2.0.0] 用户词表：放行豁免 + 自报套话
+├── rules/                         # 规则配置
 │   ├── ai_patterns.yaml           # 25 维 AI 味模式定义
 │   ├── thresholds.yaml            # 阈值配置（浓度分级/密度参数）
-│   └── genres.yaml                # 体裁配置
-├── tests/                         # 测试套件（v1.6.0 新增）
+│   ├── genres.yaml                # 体裁配置
+│   └── compose/                   # [v2.0.0] 创作模式规则
+│       ├── tech.yaml              # 技术文档：句长/步骤预期/营销话术
+│       └── fiction.yaml           # 小说：句长/章节下限/圣经结构
+├── tests/                         # 测试套件
 │   ├── corpus/                    # 标注语料库（130 篇）
 │   │   ├── human/                 # 人工撰写 50 篇
 │   │   ├── ai/                    # LLM 生成 50 篇
 │   │   └── mixed/                 # 混合边界案例 30 篇
 │   ├── test_detector.py           # 25 维单元测试
+│   ├── test_compose.py            # [v2.0.0] 创作机检/圣经/词表/CLI 单元测试
 │   ├── test_integration.py        # 端到端集成测试
 │   └── test_regression.py         # 版本回归测试
 ├── reports/                       # 版本报告（v1.6.0 新增）
@@ -336,14 +355,18 @@ plainspoken-writing/
 │   │   ├── SKILL.md
 │   │   └── references/
 │   │       └── scene-rules.md
-│   └── punct-polish/             # [L3.5] 标点打磨（v2.0 新增）
-│       ├── SKILL.md
-│       ├── references/
-│       │   ├── ai-common-mistakes.md
-│       │   ├── scene-rules.md
-│       │   └── en-copyedit.md
-│       ├── scripts/
-│       └── tests/
+│   ├── punct-polish/             # [L3.5] 标点打磨（v2.0 新增）
+│   │   ├── SKILL.md
+│   │   ├── references/
+│   │   │   ├── ai-common-mistakes.md
+│   │   │   ├── scene-rules.md
+│   │   │   └── en-copyedit.md
+│   │   ├── scripts/
+│   │   └── tests/
+│   ├── compose-tech/             # [创作] 技术文档创作模式（v2.0.0 新增）
+│   │   └── SKILL.md
+│   └── compose-fiction/          # [创作] 小说创作模式（v2.0.0 新增）
+│       └── SKILL.md
 ├── references/
 │   ├── extended-patterns.md
 │   ├── examples.md
@@ -388,9 +411,17 @@ Plainspoken Writing 的方法论是完全开放的。你不需要安装整套 Sk
 
 ## 版本
 
-版本号以 `core/__init__.py` 的 `__version__` 为单一真源。当前 **v1.10.0**。项目、全部 Skill 与 DSH 插件统一使用 1.10.0。
+版本号以 `core/__init__.py` 的 `__version__` 为单一真源。当前 **v2.0.0**。项目、全部 Skill 与 DSH 插件统一使用 2.0.0。
 
-检测逻辑在 Python 引擎（`core/detector.py`、`core/concentration.py`、`core/validator.py`、`core/rewriter.py`），21 项单元测试通过，人工/AI 文本区分度 0.597（目标 > 0.3）。技能按文本属性分层，130 篇标注语料做回归。
+检测逻辑在 Python 引擎（`core/detector.py`、`core/concentration.py`、`core/validator.py`、`core/rewriter.py`），49 项单元测试通过，人工/AI 文本区分度 0.597（目标 > 0.3）。技能按文本属性分层，130 篇标注语料做回归。
+
+**v2.0.0**：新增创作层——白描从「事后质检」扩展为「原生创作 + 质检闭环」
+- 创作模式：`compose-tech`（技术文档）与 `compose-fiction`（小说）两个创作技能，动笔前定创作合同，起草时段级机检，写完过 25 维终检，圈阅后定向改进（只改圈阅段）；
+- 创作机检引擎：`core/compose.py`（步骤完整性、术语漂移、句长、体裁套话）、`core/story_bible.py`（创作圣经三道门：章前细纲核对、章后在场的核对与新增登记）、规则外置 `rules/compose/*.yaml`；
+- 记忆层：用户词表 `~/.config/plainspoken/user-patterns.md`（固定路径，升级不丢；`- 放行:` 在浓度计算前豁免，`- 新增:` 追加提示，路径可用 `PLAINSPOKEN_PATTERNS` 覆盖），工作区 `.plainspoken/preferences.md` 偏好档案协议进两个创作技能；
+- CLI：新增 `compose-check` JSON 入口（mode: tech / fiction），`analyze` / `rewrite` 支持可选 `patterns` 载荷；不传词表时自动读用户词表，文件缺失行为与旧版完全一致（回归验证：区分度 0.597、AI 召回 47/50、人误报 max 0.108 不变）；
+- 默认关闭项：创作模式按触发词进入，不改变既有检测/改写技能的任何行为；商业报告与学术报告两个模式规划中（v2.1.0）；
+- 相关依赖：引擎仍只需 Python 3.9+ 与 PyYAML；DSH 插件同步更新（创作职能预设 + `plainspoken_compose_check` 工具）。
 
 **v1.10.0**：新增 L0 事实核验技能 `fact-review`——以资深评审身份查事实、数据、引文、论证与规范冲突，只出审稿报告；`plainspoken-core` 补齐正向目标（精准状语、磕绊感与戛然而止）；`plainspoken-writing` 诊断报告加读者检验（哪句让人停、哪句让人跳）。
 

@@ -473,8 +473,8 @@ class Detector:
             11: self._handle_platform_cliche,
         }
 
-    def analyze(self, text: str) -> FullAnalysis:
-        """对全文执行完整分析"""
+    def analyze(self, text: str, allow: Optional[list[str]] = None) -> FullAnalysis:
+        """对全文执行完整分析。allow：用户词表放行词，在浓度计算前豁免。"""
         # 预处理
         text = text.strip()
         if not text:
@@ -500,6 +500,19 @@ class Detector:
 
         # 作者声音保护
         voices = self._identify_voice(text, anchors)
+
+        # 用户词表放行：证据命中放行词的维度在本报告内豁免。
+        # 必须在浓度计算前生效，否则浓度与命中清单自相矛盾。
+        allow = [w for w in (allow or []) if w]
+        if allow:
+            for result in detection_results:
+                if result.triggered and result.evidence_text:
+                    if any(word in result.evidence_text for word in allow):
+                        result.triggered = False
+                        result.suggestion = (
+                            (result.suggestion + "；" if result.suggestion else "")
+                            + "用户词表放行"
+                        )
 
         # 构建临时分析对象用于浓度计算
         temp_analysis = FullAnalysis(

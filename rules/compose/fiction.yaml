@@ -1,0 +1,16 @@
+# 小说创作规则（v2.0.0）
+# 圣经（story bible）由工作区 YAML 落盘，调用时传入或给路径
+mode: fiction
+label_cn: 小说
+
+sentence:
+  max_length: 80        # 小说句子允许更长，但一口气 80 字以上读者要换气
+
+chapter:
+  min_chars: 500        # 章节正文低于此长度提示（短章也可以，但要是有意的）
+
+bible_schema:           # 圣经结构说明，供生成与校验对照
+  characters: "人物名 -> {aliases: [], status: 活跃|退场|死亡, note: 一句话定位}"
+  timeline: "[{chapter: N, event: 一句话}]"
+  foreshadowing: "[{id: 唯一名, planted_chapter: N, expected_chapter: N, status: open|resolved}]"
+  rules: "世界观硬规则列表，起草时逐条透传"

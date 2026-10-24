@@ -1,10 +1,10 @@
 ---
 name: plainspoken-writing
-version: "1.10.0"
+version: "2.0.0"
 description: |
   【L1 声音真实度】白描 · AI 味检测与改写——只处理「像不像真人」。25 种 AI 味模式识别，根据严重程度选策略。默认只诊断不改，改写要用户确认。三种改写方式：自动替换、追问驱动、混合。可接收 voice-dissolver 声音清单作为保护区。
   触发：AI味、像机器写的、太正式、读起来假、去AI味、AI感太重、像ChatGPT写的、太模板化、语气太标准、缺乏个性、AI腔、读起来没温度、句式太整齐、总结陈词、翻译腔、不说人话、套路化、白描、直陈白描、Plainspoken。
-  Not for：内容质量不够但没AI味（→ L0 chinese-write-checker）、结构冗余/废话多（→ L2 editor-revisor）、找不到自己声音（→ voice-dissolver）、排版/标点/标题（→ L3 packaging-workshop）、事实/数据/引文真假（→ L0 fact-review）。
+  Not for：内容质量不够但没AI味（→ L0 chinese-write-checker）、结构冗余/废话多（→ L2 editor-revisor）、找不到自己声音（→ voice-dissolver）、排版/标点/标题（→ L3 packaging-workshop）、事实/数据/引文真假（→ L0 fact-review）、要从零创作技术文档/小说/商业报告/学术报告（→ compose-* 创作模式）。
 ---
 
 # 白描：AI 味检测与消除

@@ -82,3 +82,20 @@ def _cached_genres(path: str) -> list[dict]:
 def load_genres(path: Optional[str] = None) -> list[dict]:
     p = path or os.path.join(_RULES_DIR, "genres.yaml")
     return copy.deepcopy(_cached_genres(p))
+
+
+@functools.lru_cache(maxsize=8)
+def _cached_compose_config(path: str) -> dict:
+    try:
+        with open(path, encoding="utf-8") as f:
+            return yaml.safe_load(f) or {}
+    except (OSError, yaml.YAMLError):
+        return {}
+
+
+def load_compose_config(mode: str) -> dict:
+    """加载创作模式规则（rules/compose/<mode>.yaml）。缺失或损坏返回空 dict。"""
+    mode = (mode or "").strip().lower()
+    if not mode or "/" in mode or ".." in mode:
+        return {}
+    return copy.deepcopy(_cached_compose_config(os.path.join(_RULES_DIR, "compose", f"{mode}.yaml")))

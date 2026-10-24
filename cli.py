@@ -8,6 +8,12 @@
     echo '{"text":"综上所述……"}' | python3 cli.py analyze
     echo '{"text":"……","mode":"auto"}' | python3 cli.py rewrite
     echo '{"original":"……","rewritten":"……"}' | python3 cli.py validate
+    echo '{"text":"…","mode":"tech","terms":[…]}' | python3 cli.py compose-check
+    echo '{"text":"…","mode":"fiction","bible":{…},"chapter":3,"outline":{…}}' | python3 cli.py compose-check
+
+analyze / rewrite / validate 支持可选 "patterns": {"allow": [...], "extra": [...]}；
+不传时自动读用户词表（~/.config/plainspoken/user-patterns.md，可经
+PLAINSPOKEN_PATTERNS 覆盖路径），文件缺失按无词表处理。
 """
 
 from __future__ import annotations
@@ -16,14 +22,21 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Optional
+
+import yaml
 
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from core import compose as compose_checks  # noqa: E402
+from core import story_bible  # noqa: E402
+from core import user_patterns  # noqa: E402
 from core.detector import Detector  # noqa: E402
 from core.models import RewriteMode  # noqa: E402
 from core.rewriter import Rewriter  # noqa: E402
+from core.rules_loader import load_compose_config  # noqa: E402
 from core.validator import Validator  # noqa: E402
 
 
@@ -94,12 +107,34 @@ def _rewrite_payload(result) -> dict:
     }
 
 
+def _resolve_patterns(payload: dict) -> dict:
+    """patterns 来源：payload 显式给出优先；否则自动读用户词表。"""
+    patterns = payload.get("patterns")
+    if isinstance(patterns, dict):
+        return {
+            "path": "",
+            "allow": [w for w in patterns.get("allow") or [] if isinstance(w, str)],
+            "extra": [w for w in patterns.get("extra") or [] if isinstance(w, str)],
+            "loaded": True,
+        }
+    return user_patterns.load_user_patterns()
+
+
 def cmd_analyze(payload: dict) -> dict:
     text = payload.get("text", "")
-    result = _analysis_payload(Detector().analyze(text))
+    patterns = _resolve_patterns(payload)
+    result = _analysis_payload(Detector().analyze(text, allow=patterns["allow"]))
     top = payload.get("top")
     if isinstance(top, int) and 1 <= top <= 25:
         result["dimensions"] = result["dimensions"][:top]
+    extra_hits = user_patterns.scan_extra(text, patterns["extra"])
+    if extra_hits:
+        result["user_pattern_hits"] = [i.to_dict() for i in extra_hits]
+    result["patterns_applied"] = {
+        "path": patterns["path"],
+        "allow": patterns["allow"],
+        "extra": patterns["extra"],
+    }
     return result
 
 
@@ -111,7 +146,7 @@ def cmd_rewrite(payload: dict) -> dict:
         "question": RewriteMode.QUESTION_DRIVEN,
         "hybrid": RewriteMode.HYBRID,
     }.get(mode_name, RewriteMode.AUTO)
-    analysis = Detector().analyze(text)
+    analysis = Detector().analyze(text, allow=_resolve_patterns(payload)["allow"])
     result = Rewriter().rewrite(text, analysis, mode)
     return {
         "analysis": _analysis_payload(analysis),
@@ -127,10 +162,92 @@ def cmd_validate(payload: dict) -> dict:
     return _rewrite_payload(result)
 
 
+COMPOSE_MODES = ("tech", "fiction")
+
+
+def _load_bible(payload_bible) -> story_bible.StoryBible:
+    """bible 来源：dict 直接用；{"path": ...} 读 YAML 文件；缺失给空圣经。"""
+    if not payload_bible:
+        return story_bible.StoryBible()
+    if isinstance(payload_bible, dict) and isinstance(payload_bible.get("path"), str):
+        with open(payload_bible["path"], encoding="utf-8") as f:
+            return story_bible.load_bible(yaml.safe_load(f))
+    return story_bible.load_bible(payload_bible)
+
+
+def cmd_compose_check(payload: dict) -> dict:
+    """创作机检：体裁结构检查 + 25 维检测。tech=技术文档，fiction=小说。"""
+    text = payload.get("text", "")
+    mode = (payload.get("mode") or "").strip().lower()
+    if mode not in COMPOSE_MODES:
+        raise ValueError(f"mode 必须是 {' / '.join(COMPOSE_MODES)}")
+    patterns = _resolve_patterns(payload)
+    allow = patterns["allow"]
+
+    result: dict = {"mode": mode}
+    config = load_compose_config(mode)
+
+    if mode == "tech":
+        terms = payload.get("terms")
+        if isinstance(terms, list) and terms:
+            config = {**config, "terms": [t for t in terms if isinstance(t, dict)]}
+        result.update(compose_checks.doc_check(text, config))
+
+    if mode == "fiction":
+        bible = _load_bible(payload.get("bible"))
+        chapter = payload.get("chapter")
+        chapter_no = chapter if isinstance(chapter, int) else 0
+        outline = payload.get("outline")
+        if isinstance(outline, dict):
+            gate = story_bible.check_outline(
+                bible,
+                chapter_no,
+                [c for c in outline.get("characters") or [] if isinstance(c, str)],
+                outline.get("events") if isinstance(outline.get("events"), list) else None,
+            )
+            result["outline_gate"] = gate
+        if text:
+            declared = payload.get("declared_present")
+            introduced = payload.get("characters_introduced")
+            post = story_bible.check_chapter(
+                bible,
+                chapter_no,
+                text,
+                declared_present=[d for d in declared if isinstance(d, str)] if isinstance(declared, list) else None,
+                characters_introduced=[c for c in introduced if isinstance(c, str)] if isinstance(introduced, list) else None,
+            )
+            result["chapter_gate"] = post
+            min_chars = (config.get("chapter") or {}).get("min_chars", 0)
+            if isinstance(min_chars, int) and min_chars and 0 < len(text.strip()) < min_chars:
+                result.setdefault("issues", []).append(
+                    compose_checks.ComposeIssue(
+                        check="chapter_length",
+                        severity="info",
+                        message=f"本章 {len(text.strip())} 字，低于 {min_chars} 字——短章要是有意的，忽略这条",
+                    ).to_dict()
+                )
+
+    analysis = Detector().analyze(text, allow=allow)
+    result["analysis"] = _analysis_payload(analysis)
+    top = payload.get("top")
+    if isinstance(top, int) and 1 <= top <= 25:
+        result["analysis"]["dimensions"] = result["analysis"]["dimensions"][:top]
+    extra_hits = user_patterns.scan_extra(text, patterns["extra"])
+    if extra_hits:
+        result["user_pattern_hits"] = [i.to_dict() for i in extra_hits]
+    result["patterns_applied"] = {
+        "path": patterns["path"],
+        "allow": patterns["allow"],
+        "extra": patterns["extra"],
+    }
+    return result
+
+
 COMMANDS = {
     "analyze": cmd_analyze,
     "rewrite": cmd_rewrite,
     "validate": cmd_validate,
+    "compose-check": cmd_compose_check,
 }
 
 
@@ -143,7 +260,9 @@ def main() -> int:
 
     try:
         if args.text is not None:
-            payload = {"text": args.text, "mode": args.mode}
+            payload = {"text": args.text}
+            if args.command != "compose-check":
+                payload["mode"] = args.mode
         else:
             raw = sys.stdin.read().strip()
             payload = json.loads(raw) if raw else {}
