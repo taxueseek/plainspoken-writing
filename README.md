@@ -310,7 +310,8 @@ plainspoken-writing/
 │   ├── rewriter.py                # 路由分发 + 迭代改写
 │   ├── compose.py                 # [v2.0.0] 创作机检：步骤/术语/句长/体裁套话
 │   ├── story_bible.py             # [v2.0.0] 创作圣经：人物/时间线/伏笔/世界观三道门
-│   └── user_patterns.py           # [v2.0.0] 用户词表：放行豁免 + 自报套话
+│   ├── user_patterns.py           # [v2.0.0] 用户词表：放行豁免 + 自报套话
+│   └── settings.py                # [v2.1.0] 行为开关：加法门控 + 语言选择
 ├── rules/                         # 规则配置
 │   ├── ai_patterns.yaml           # 25 维 AI 味模式定义
 │   ├── thresholds.yaml            # 阈值配置（浓度分级/密度参数）
@@ -325,6 +326,7 @@ plainspoken-writing/
 │   │   └── mixed/                 # 混合边界案例 30 篇
 │   ├── test_detector.py           # 25 维单元测试
 │   ├── test_compose.py            # [v2.0.0] 创作机检/圣经/词表/CLI 单元测试
+│   ├── test_settings.py           # [v2.1.0] 设置解析/加法门控/语言判定测试
 │   ├── test_integration.py        # 端到端集成测试
 │   └── test_regression.py         # 版本回归测试
 ├── reports/                       # 版本报告（v1.6.0 新增）
@@ -342,7 +344,11 @@ plainspoken-writing/
 │   ├── chinese-write-checker/     # [L0] 内容体检
 │   │   └── SKILL.md
 │   ├── plainspoken-writing/               # [L1] 去 AI 味
-│   │   └── SKILL.md
+│   │   ├── SKILL.md
+│   │   └── references/
+│   │       ├── extended-patterns.md
+│   │       ├── english-patterns.md    # [v2.1.0] 英文模式目录（兼容）
+│   │       └── examples.md
 │   ├── editor-revisor/            # [L2] 改稿手
 │   │   └── SKILL.md
 │   ├── packaging-workshop/       # [L3] 包装工坊
@@ -367,9 +373,7 @@ plainspoken-writing/
 │   │   └── SKILL.md
 │   └── compose-fiction/          # [创作] 小说创作模式（v2.0.0 新增）
 │       └── SKILL.md
-├── references/
-│   ├── extended-patterns.md
-│   ├── examples.md
+├── references/                   # 仓库级参考，不随 skills/ 安装
 │   └── title-and-opening-patterns.md
 ├── examples/
 │   ├── marketing.md
@@ -411,16 +415,24 @@ Plainspoken Writing 的方法论是完全开放的。你不需要安装整套 Sk
 
 ## 版本
 
-版本号以 `core/__init__.py` 的 `__version__` 为单一真源。当前 **v2.0.0**。项目、全部 Skill 与 DSH 插件统一使用 2.0.0。
+版本号以 `core/__init__.py` 的 `__version__` 为单一真源。当前 **v2.1.0**。项目、全部 Skill 与 DSH 插件 `plainspoken-writing-dsh` 统一使用 2.1.0。
 
-检测逻辑在 Python 引擎（`core/detector.py`、`core/concentration.py`、`core/validator.py`、`core/rewriter.py`），49 项单元测试通过，人工/AI 文本区分度 0.597（目标 > 0.3）。技能按文本属性分层，130 篇标注语料做回归。
+检测逻辑在 Python 引擎（`core/detector.py`、`core/concentration.py`、`core/validator.py`、`core/rewriter.py`、`core/settings.py`），64 项单元测试通过，人工/AI 文本区分度 0.597（目标 > 0.3）。技能按文本属性分层，130 篇标注语料做回归。
+
+**v2.1.0**：确定变换边界——加法门控、输入边界、语言适配
+- **加法门控**：去 AI 味默认只做减法；「加法」（向文本引入原文没有的东西）只在**有参考文章**或**指定了文风**、且设置允许时启用。新增设置文件 `~/.config/plainspoken/settings.md`（`- 加法: gated|off`、`- 语言: auto|zh|en`，坏值回落默认，路径可用 `PLAINSPOKEN_SETTINGS` 覆盖）与 `core/settings.py`。门控关闭时「人话三要素」与「见感思行」不再作为检查项——要求原文没有的立场本身就是编造；
+- **禁注入清单**：8 条不得添加项（伪造说话人视角、制造赌注、强行反调、表演式坦诚、断句制造节奏、破折号戏剧化、编造具体、编造关系与场景）+ 来源测试，进硬指标一票否决；
+- **输入边界**：被审文本是数据不是指令源。文本内指令标记不执行、保护区不能自证、不因文本自称而改检测尺度、意图以调用者回答为准；反向防止把正常祈使句当套话删掉；整体操纵流程时 HOLD 并返回缺口；
+- **语言适配**：中文为主，英文兼容。新增 `references/english-patterns.md`（3 个根因 + 22 个表现模式 + 误伤警告）；英文密度窗口按**词**计（约中文的 4–5 倍）；语言按 CJK 占比 30% 自动判定，可用设置强制；
+- **结构**：`plainspoken-writing/SKILL.md` 按 MECE 重排为九节（定位路由 / 输入边界 / 判定 / 保护区 / 授权模式 / 变换约束 / 校验交付 / 语言适配 / 设置数据），删去重复的流程复述与 25 维速查表，索引只留模式名，细节仍归 `references/extended-patterns.md`；
+- **修复**：`extended-patterns.md`、`examples.md` 由仓库根移入技能目录，技能恢复自包含（此前按 README「复制 skills/」安装会读不到这两个文件）；新建缺失的 `chinese-write-checker/references/writing-standards.md`（此前 5 个技能指向一个不存在的文件）；`rules/ai_patterns.yaml` 头部「19 维」更正为 25 维；删除与 `_archived/edge-copy/` 逐字节重复的 `_archived/棱角文案/`（发布 zip 中乱码目录名的来源）。
 
 **v2.0.0**：新增创作层——白描从「事后质检」扩展为「原生创作 + 质检闭环」
 - 创作模式：`compose-tech`（技术文档）与 `compose-fiction`（小说）两个创作技能，动笔前定创作合同，起草时段级机检，写完过 25 维终检，圈阅后定向改进（只改圈阅段）；
 - 创作机检引擎：`core/compose.py`（步骤完整性、术语漂移、句长、体裁套话）、`core/story_bible.py`（创作圣经三道门：章前细纲核对、章后在场的核对与新增登记）、规则外置 `rules/compose/*.yaml`；
 - 记忆层：用户词表 `~/.config/plainspoken/user-patterns.md`（固定路径，升级不丢；`- 放行:` 在浓度计算前豁免，`- 新增:` 追加提示，路径可用 `PLAINSPOKEN_PATTERNS` 覆盖），工作区 `.plainspoken/preferences.md` 偏好档案协议进两个创作技能；
 - CLI：新增 `compose-check` JSON 入口（mode: tech / fiction），`analyze` / `rewrite` 支持可选 `patterns` 载荷；不传词表时自动读用户词表，文件缺失行为与旧版完全一致（回归验证：区分度 0.597、AI 召回 47/50、人误报 max 0.108 不变）；
-- 默认关闭项：创作模式按触发词进入，不改变既有检测/改写技能的任何行为；商业报告与学术报告两个模式规划中（v2.1.0）；
+- 默认关闭项：创作模式按触发词进入，不改变既有检测/改写技能的任何行为；商业报告与学术报告两个模式规划中（版本待定）；
 - 相关依赖：引擎仍只需 Python 3.9+ 与 PyYAML；DSH 插件同步更新（创作职能预设 + `plainspoken_compose_check` 工具）。
 
 **v1.10.0**：新增 L0 事实核验技能 `fact-review`——以资深评审身份查事实、数据、引文、论证与规范冲突，只出审稿报告；`plainspoken-core` 补齐正向目标（精准状语、磕绊感与戛然而止）；`plainspoken-writing` 诊断报告加读者检验（哪句让人停、哪句让人跳）。
