@@ -38,17 +38,17 @@ _BUILTIN_DIMENSIONS: list[dict] = [
     # 并发型
     {"id": 1,  "name": "structure_symmetry",       "keywords": ["首先","其次","此外","最后","第一","第二","第三","一方面","另一方面"],                    "weight": 1.0, "is_root_cause": False, "density": 2},
     {"id": 2,  "name": "generalization_overload",  "keywords": ["总的来说","综上所述","不难看出","显而易见","从某种意义上说","在很多情况下","大多数"],            "weight": 1.0, "is_root_cause": False, "density": 2},
-    {"id": 3,  "name": "empty_emotion",            "keywords": ["令人深思","发人深省","意义深远","非常重要","令人振奋","令人感动","引人深思"],                "weight": 1.0, "is_root_cause": False, "density": 2},
-    {"id": 4,  "name": "uniform_sentence_pattern", "keywords": ["不仅","而且","既","又","实现","推动","促进","赋能"],                               "weight": 1.0, "is_root_cause": False, "density": 3},
+    {"id": 3,  "name": "empty_emotion",            "keywords": ["令人深思","发人深省","意义深远","非常重要","令人振奋","令人感动","引人深思","接住你","稳稳接住","被接住","被看见","被听见","值得被","允许自己","你不是一个人","我一直都?在","抱抱你"],                "weight": 1.0, "is_root_cause": False, "density": 2},
+    {"id": 4,  "name": "uniform_sentence_pattern", "keywords": ["不仅","而且","既","又","实现","推动","促进","赋能","(?:(?<=[。！？\n])|^)(?:[^。！？\n，、]{1,4}。){3,}"],                               "weight": 1.0, "is_root_cause": False, "density": 3},
     {"id": 12, "name": "rlhf_template",            "keywords": [],                                                                                "weight": 1.0, "is_root_cause": False, "density": 3},
-    {"id": 14, "name": "conversational_ai_traces", "keywords": ["很荣幸为您","感谢您的耐心","仅代表个人观点","不构成投资建议","让我们共同努力","携手共创","值得一提的是","值得注意","在一定程度","未来可期","前景广阔","希望对您有所启发","希望对你有启发","仅供参考","欢迎在评论区"], "weight": 1.0, "is_root_cause": False, "density": 2},
+    {"id": 14, "name": "conversational_ai_traces", "keywords": ["很荣幸为您","感谢您的耐心","仅代表个人观点","不构成投资建议","让我们共同努力","携手共创","值得一提的是","值得注意","在一定程度","未来可期","前景广阔","希望对您有所启发","希望对你有启发","仅供参考","欢迎在评论区","当然可以","好问题","这是一个很好的问题","问得好","你说得对","你说得完全正确","你说得没错","要不要我","需要我帮你","如果你愿意的话","我可以再帮你","随时告诉我","希望这些信息","包在我身上","妥妥的","宝子"], "weight": 1.0, "is_root_cause": False, "density": 2},
     # 独立型
     {"id": 5,  "name": "lack_of_detail",           "keywords": ["某个用户","某公司","研究表明","大部分人","很多人","在某些时候"],                 "weight": 0.8, "is_root_cause": False, "density": 2, "independent": True},
-    {"id": 7,  "name": "over_amplification",       "keywords": ["历史性时刻","高光时刻","决定性瞬间","分水岭","里程碑","转折点","划时代","史诗级"], "weight": 0.8, "is_root_cause": False, "density": 2, "independent": True},
-    {"id": 8,  "name": "negative_emotionalism",    "keywords": ["不仅仅","不只是","不是.*?而是","更是一种","更是一份","不仅是.*?更是","不单单是","不在于.*?而在于","真正的.*?是","与其说.*?不如说"], "weight": 0.8, "is_root_cause": False, "density": 2, "independent": True},
+    {"id": 7,  "name": "over_amplification",       "keywords": ["历史性时刻","高光时刻","决定性瞬间","分水岭","里程碑","转折点","划时代","史诗级","天花板","封神","降维打击","王炸","炸裂","教科书级","颠覆认知","细思极恐","杀疯了","直击灵魂","灵魂拷问","最狠的是","最致命的是","最绝的是"], "weight": 0.8, "is_root_cause": False, "density": 2, "independent": True},
+    {"id": 8,  "name": "negative_emotionalism",    "keywords": ["不仅仅","不只是","不是.*?而是","更是一种","更是一份","不仅是.*?更是","不单单是","不在于.*?而在于","真正的.*?是","与其说.*?不如说","(?<!是)不是[^。！？\n，,]{1,20}[，,]是","这不是[^。！？\n]{1,20}[。！]这是","你以为[^。！？\n]{1,20}?其实","看似[^。！？\n]{1,15}?实则"], "weight": 0.8, "is_root_cause": False, "density": 2, "independent": True},
     {"id": 9,  "name": "false_scope",              "keywords": ["从.*到","涵盖了","多个领域","全方位","全链路","一站式"],                         "weight": 0.8, "is_root_cause": False, "density": 2, "independent": True},
     {"id": 11, "name": "platform_cliche",          "keywords": ["姐妹们谁懂","绝绝子","挖到宝了","家人们","最后一条最重要","点赞收藏","你品你细品","泻药","人在美国"],               "weight": 0.8, "is_root_cause": False, "density": 2, "independent": True},
-    {"id": 15, "name": "flowery_rhetoric",         "keywords": ["如流星划过","如沐春风","醍醐灌顶","时不我待","只争朝夕","温暖了时光","惊艳了岁月"],                        "weight": 0.8, "is_root_cause": False, "density": 2, "independent": True},
+    {"id": 15, "name": "flowery_rhetoric",         "keywords": ["如流星划过","如沐春风","醍醐灌顶","时不我待","只争朝夕","温暖了时光","惊艳了岁月","量子纠缠","熵增","赛博","硅基","碳基","像一把刀","手术刀","刻进.{0,4}dna","狠狠"],                        "weight": 0.8, "is_root_cause": False, "density": 2, "independent": True},
     {"id": 17, "name": "perspective_shift",        "keywords": ["我","我们","你","大家"],                                                                                "weight": 0.8, "is_root_cause": False, "density": 3, "independent": True},
     {"id": 18, "name": "false_causal_link",        "keywords": ["因此","所以","从而","故而","然而","但是","由此可见"],                            "weight": 0.8, "is_root_cause": False, "density": 3, "independent": True},
     {"id": 19, "name": "fake_numbers",             "keywords": [],                                                                                "weight": 0.8, "is_root_cause": False, "density": 1, "independent": True},
@@ -56,10 +56,10 @@ _BUILTIN_DIMENSIONS: list[dict] = [
     {"id": 20, "name": "block_all_objections",     "keywords": ["有人可能会说","有人会说","可能有人会质疑","也许有人会问","你可能会觉得"],        "weight": 0.8, "is_root_cause": False, "density": 3, "independent": True},
     {"id": 21, "name": "concept_naming_ritual",    "keywords": ["这就是","我称之为","这就叫","我把这叫做","可以称之为","本质上就是"],             "weight": 0.8, "is_root_cause": False, "density": 2, "independent": True},
     {"id": 22, "name": "body_substitute_argument", "keywords": ["身体知道答案","直觉告诉你","你的身体比你更","内心会告诉你","相信你的直觉"],      "weight": 0.8, "is_root_cause": False, "density": 2, "independent": True},
-    {"id": 23, "name": "deepness_overfit",         "keywords": ["本质上","归根结底","说到底","往深了说","从本质上讲","追根溯源","从底层逻辑来看","底层逻辑","与其说是.*?不如说是","这绝非偶然","这背后折射出"], "weight": 0.8, "is_root_cause": False, "density": 3, "independent": True},
+    {"id": 23, "name": "deepness_overfit",         "keywords": ["本质上","归根结底","说到底","往深了说","从本质上讲","追根溯源","从底层逻辑来看","底层逻辑","与其说是.*?不如说是","这绝非偶然","这背后折射出","祛魅","解构","宏大叙事","元叙事","范式转移","说穿了","说白了","残酷的真相","这才是[^。！？\n]{0,10}真相"], "weight": 0.8, "is_root_cause": False, "density": 3, "independent": True},
     {"id": 24, "name": "synonym_forced_swap",      "keywords": [],                                                                                "weight": 0.8, "is_root_cause": False, "density": 3, "independent": True},
     # ── taxue 融合维度（结构型AI痕迹 + 纯度, v1.7.0 新增）──
-    {"id": 25, "name": "formulaic_structure",       "keywords": ["总结","写在最后","希望对你有帮助","希望对各位","一句话总结","路虽远.*行则将至","让我们拭目以待","未来已来","让我们共同期待"], "weight": 0.8, "is_root_cause": False, "density": 2, "independent": True},
+    {"id": 25, "name": "formulaic_structure",       "keywords": ["总结","写在最后","希望对你有帮助","希望对各位","一句话总结","路虽远.*行则将至","让我们拭目以待","未来已来","让我们共同期待","一句话结论","简短回答","tl;dr","核心要点[:：]"], "weight": 0.8, "is_root_cause": False, "density": 2, "independent": True},
     # 格式型
     {"id": 13, "name": "formatting_ai_traces",     "keywords": ["——"],                                                                           "weight": 0.3, "is_root_cause": False, "density": 3},
 ]
@@ -102,6 +102,9 @@ _SOURCE_WORDS = ('来源', '数据', '报告', '统计', '调查', '据', '统�
 _DASH_RE = re.compile('——')
 _CURVE_QUOTES_RE = re.compile(r'[""](.+?)[""]')
 _EMOJI_RE = re.compile(r'[\U0001F300-\U0001F9FF🎉🔥💡✅❌📌⭐💪✨🎯🔑🚀]')
+# 括号舞台指令（「（笑）」「（扶额）」）：拟人化 AI 的动作旁白
+_STAGE_DIRECTION_RE = re.compile(r'[（(](?:笑|苦笑|叹气|扶额|推眼镜|摊手|小声|认真脸|深呼吸|挠头|战术后仰|托腮|歪头)[）)]')
+_TILDE_RE = re.compile('[～~]')
 
 _PLATFORM_PATTERNS = [
     ("小红书", ["姐妹们谁懂","绝绝子","挖到宝了","谁懂啊","太好看了吧"]),
@@ -284,7 +287,7 @@ def _detect_rlhf_template(text: str, stats: dict) -> tuple[bool, float]:
 
 
 def _detect_formatting_traces(text: str) -> tuple[int, Optional[str]]:
-    """检测格式型痕迹：破折号/粗体/弯引号/表情符号"""
+    """检测格式型痕迹：破折号、弯引号、表情符号、括号舞台指令、波浪号"""
     count = 0
     first = None
     dash_count = len(_DASH_RE.findall(text))
@@ -296,6 +299,13 @@ def _detect_formatting_traces(text: str) -> tuple[int, Optional[str]]:
     emoji = len(_EMOJI_RE.findall(text))
     if emoji >= 3:
         count += emoji
+    stage = _STAGE_DIRECTION_RE.findall(text)
+    if len(stage) >= 2:
+        count += len(stage)
+        first = first or stage[0]
+    tilde = len(_TILDE_RE.findall(text))
+    if tilde >= 3:
+        count += tilde
     return min(count, 10), first
 
 
