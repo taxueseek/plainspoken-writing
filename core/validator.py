@@ -176,8 +176,15 @@ class Validator:
 
     def _check_new_ai_taste(self, rewritten: str,
                             original_analysis: FullAnalysis) -> bool:
-        """检查是否引入了新的 AI 味"""
-        # 简单版：检查改写后的虚词密度和句式方差
+        """检查是否引入了新的 AI 味或违规注入表演式坦诚套话"""
+        # 禁注入检查（对齐 SKILL.md 6.3）：原文没有时，不得新塞入表演式坦诚/伪口语套话
+        orig_text = original_analysis.text if original_analysis else ""
+        injected_cliches = ("说实话", "说句实话", "掏心窝子说", "这里说句真的", "说白了", "老实说", "讲真")
+        for phrase in injected_cliches:
+            if phrase in rewritten and phrase not in orig_text:
+                return False
+
+        # 检查改写后的虚词密度
         total_chars = len(rewritten)
         if total_chars < 10:
             return True
@@ -254,15 +261,19 @@ class Validator:
         return 0.7
 
     def _check_voice(self, text: str) -> float:
-        """检查个人声音保留（0-1）"""
+        """检查个人声音保留（0-1）。
+
+        对齐 SKILL.md 6.3 禁注入清单：不再奖励「说实话/老实说/讲真」等表演式坦诚，
+        改为奖励亲历动作锚点、明确个人判断、认知边界折冲与真实反应/自我修正。
+        """
         signals = 0
-        if re.search(r'(说实话|老实说|讲真)', text):
+        if re.search(r'我.{0,6}(试了|跑了|写了|问了|查了|看了|算了|改了|踩过|用过)', text):
             signals += 1
         if re.search(r'(我觉得|我认为|我判断|我坚持)', text):
             signals += 1
-        if re.search(r'(不太确定|可能不对|说不好|没把握)', text):
+        if re.search(r'(不太确定|可能不对|说不好|没把握|只试过|没测过)', text):
             signals += 1
-        if re.search(r'(懵了|傻了|慌了|麻了|手抖)', text):
+        if re.search(r'(懵了|傻了|慌了|麻了|手抖|停了一下|不对[，,。]?\s*其实)', text):
             signals += 1
         return min(1.0, signals * 0.3)
 

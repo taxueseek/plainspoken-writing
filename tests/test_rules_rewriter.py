@@ -122,3 +122,17 @@ def test_validator_ending_rejects_hollow_blessing():
     v = Validator()
     assert v._check_ending("流程就这样跑通了。愿你前程似锦。") == 0.2
     assert v._check_ending("流程就这样跑通了。") == 1.0
+
+
+def test_validator_rejects_injected_performed_candor():
+    """改写不得注入原文没有的「说实话/说白了」等表演式坦诚套话（对齐 SKILL.md 6.3）。"""
+    orig = "这套配置参数看着多，改三个字段就能跑起来。"
+    a = Detector().analyze(orig)
+    v = Validator()
+    # 注入「说实话」或「说白了」应触发 no_new_ai_taste 失败
+    res_bad = v.validate(orig, "说实话，这套配置参数看着多，说白了改三个字段就能跑起来。", a)
+    assert res_bad.hard_criteria["no_new_ai_taste"] is False
+    # 自身不含表演式坦诚时，「说实话」不再获得个人声音加分，而真实动作锚点获得加分
+    assert v._check_voice("说实话，老实说，讲真。") == 0.0
+    assert v._check_voice("我试了三次，小团队管用，大项目没测过。") >= 0.6
+

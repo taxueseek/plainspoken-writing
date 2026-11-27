@@ -4,7 +4,7 @@ Plainspoken Writing 系列的公共规范层。chinese-write-checker、voice-dis
 
 本文件只放**跨技能必须一致**的部分：套话清单、格式规范、保护区判定、换话题测试、密度原则、输入边界、加法门控、语言适配。各技能自己的评分维度、专有流程、输出模板留在各自的 SKILL.md 里，不往这里搬。
 
-**数值以配置文件为准。** 本文件里所有阈值都是 `plainspoken-writing-rules` 技能的转录，冲突时以那里的 YAML 为准，并回来修正本文件。
+**数值以配置文件为准。** 本文件的阈值转录自 `rules/*.yaml`；冲突时以 YAML 为准，并回来修正本文件。
 
 ---
 
@@ -28,7 +28,7 @@ Plainspoken Writing 系列的公共规范层。chinese-write-checker、voice-dis
 2. **换具体**——空洞词后面没跟具体内容时，问它本来想说什么，然后直接写那件事
 3. **留**——有数据或事实支撑的程度修饰。「显著提升 37%」不是套话，「显著提升」才是
 
-完整关键词表、权重、`density_threshold` 与根因级联 → `plainspoken-writing-rules` 技能的 `ai_patterns.yaml`（25 维）。
+完整关键词表、权重、`density_threshold` 与根因级联 → `rules/ai_patterns.yaml`（25 维）。
 
 ---
 
@@ -94,7 +94,7 @@ Plainspoken Writing 系列的公共规范层。chinese-write-checker、voice-dis
 
 浓度分级：轻微 / 中等 / 严重 / 致命。致命 → 拦住不改，让作者先想清楚要说什么。
 
-完整阈值 → `plainspoken-writing-rules` 技能的 `thresholds.yaml`。
+完整阈值 → `rules/thresholds.yaml`。
 
 ---
 
